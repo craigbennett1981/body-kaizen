@@ -35,20 +35,17 @@ class WriteProtection(unittest.TestCase):
     def tearDownClass(cls):
         cls.srv.terminate(); cls.srv.wait(timeout=10); cls.tmp.cleanup()
 
-    def req(self, method="POST", path="/api/todo/toggle?id=nope", host=None, **headers):
+    def req(self, method="POST", path="/api/todo/toggle?id=nope", host=None, body="{}", **headers):
+        # body=None sends no body at all. It must not reach the None-filter below as a header: it used to, so every
+        # "body-less" GET sent "{}" that the server never reads, and Windows answers a close with unread data by
+        # resetting the connection, which threw away large replies (/app.js) before the client had read them.
         h = {"Host": host or f"127.0.0.1:{self.port}", "Cookie": self.cookie, **headers}
         h = {k: v for k, v in h.items() if v is not None}
-        body = h.pop("body", "{}")
-        # Windows runners now and then reset a loopback connection partway through a large reply (/api/summary).
-        # A read changes nothing, so try a GET once more; a write is never repeated.
-        for attempt in (1, 2):
-            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
-            try:
-                c.request(method, path, body=body.encode() if body is not None else None, headers=h)
-                r = c.getresponse(); return (r.status, r.read(), dict(r.getheaders()))
-            except ConnectionResetError:
-                if method != "GET" or attempt == 2: raise
-            finally: c.close()
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            c.request(method, path, body=body.encode() if body is not None else None, headers=h)
+            r = c.getresponse(); return (r.status, r.read(), dict(r.getheaders()))
+        finally: c.close()
 
     def good(self, **over):
         h = {"Origin": self.origin, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json", "X-BK-Token": self.token}
