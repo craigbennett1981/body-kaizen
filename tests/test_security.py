@@ -155,6 +155,30 @@ class Limits(WriteProtection):
                                 f"Sec-Fetch-Site: same-origin\r\nContent-Type: application/json\r\nX-BK-Token: {self.token}\r\nContent-Length: {n}\r\n\r\n")
                 self.assertEqual(code, b"400"); self.assertLess(time.time() - t, 3)
 
+    def test_a_body_the_server_skips_does_not_reset_the_reply(self):
+        """A reply sent without reading the request's body (a refusal, or any GET) must still close cleanly. Closing a
+        socket with unread data makes the operating system reset it, and Windows then throws away whatever the client
+        hasn't read yet: the error, or all of /app.js. The body is sent after the reply has left, as it can arrive."""
+        def exchange(head, body):
+            with socket.create_connection(("127.0.0.1", self.port), timeout=5) as c:
+                c.sendall(head.encode()); time.sleep(0.2)   # the server has replied by now
+                c.sendall(body); time.sleep(0.2)            # and, without a lingering close, has closed and reset
+                got = b""
+                try:
+                    while b := c.recv(65536): got += b
+                except ConnectionResetError:
+                    self.fail(f"connection reset after {len(got)} bytes ({got[:12]!r})")
+                return got
+        body = b"x" * 5000
+        refused = exchange(f"POST /api/todo/toggle?id=nope HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\nCookie: {self.cookie}\r\n"
+                           f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n", body)
+        self.assertTrue(refused.startswith(b"HTTP/1.0 403"), refused[:40])
+        page = exchange(f"GET /app.js HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\nCookie: {self.cookie}\r\n"
+                        f"Content-Length: {len(body)}\r\n\r\n", body)
+        head, _, content = page.partition(b"\r\n\r\n")
+        length = int(re.search(rb"Content-Length: (\d+)", head).group(1))
+        self.assertEqual(len(content), length, head[:40])
+
     def test_huge_day_ranges_are_capped(self):
         t = time.time()
         self.assertEqual(self.req("GET", "/api/muscles?days=9999", body=None)[0], 200)

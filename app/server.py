@@ -3,7 +3,7 @@
 
 run:  python3 app/server.py            -> http://127.0.0.1:8765
 """
-import datetime as dt, hmac, http.cookies, importlib, json, os, pathlib, re, secrets, sys, time, traceback, urllib.parse
+import datetime as dt, hmac, http.cookies, importlib, json, os, pathlib, re, secrets, socket, sys, time, traceback, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -407,6 +407,25 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         if os.environ.get("FT_LOG"): super().log_message(fmt, *args)
 
+class Server(ThreadingHTTPServer):
+    # Closing a connection while the client's request is still arriving (a body we never read: a refusal, a GET that
+    # carries one) makes the operating system reset it, and Windows then discards whatever the client hasn't read of
+    # the reply. So close the way Apache does ("lingering close"): finish sending, then read and drop what the client
+    # still sends until it closes its side, for at most LINGER seconds and LINGER_BYTES, then close.
+    LINGER, LINGER_BYTES = 2.0, 1 << 20
+
+    def shutdown_request(self, request):
+        try:
+            request.shutdown(socket.SHUT_WR)   # the reply is complete: the client sees the end of it
+            end, got = time.monotonic() + self.LINGER, 0
+            while got < self.LINGER_BYTES and (left := end - time.monotonic()) > 0:
+                request.settimeout(left)
+                b = request.recv(65536)
+                if not b: break                # the client closed its side: nothing is left unread
+                got += len(b)
+        except OSError: pass                   # timed out, or the client has gone: close regardless
+        self.close_request(request)
+
 def main():
     if HOST not in LOOPBACK and os.environ.get("FT_ALLOW_REMOTE") != "1":
         sys.exit(f"Refusing to listen on {HOST}: the dashboard has no login, so it only runs on this computer "
@@ -414,7 +433,7 @@ def main():
     restarted = bool(os.environ.pop("BK_RESTARTED", None))
     tries = 40 if restarted else 1   # restarted on Windows: wait for the old server to let go
     for i in range(tries):
-        try: srv = ThreadingHTTPServer((HOST, PORT), Handler); break
+        try: srv = Server((HOST, PORT), Handler); break
         except OSError:
             if i == tries - 1: raise
             time.sleep(0.25)
