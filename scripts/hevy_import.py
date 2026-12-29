@@ -68,21 +68,25 @@ def apply(w, dry):
     if day.get("day_type") == "rest": day["day_type"] = "training"
     changed = old != e["lifts"]
     if not dry and (changed or action == "added"):
-        p.write_text(yaml.safe_dump(day, sort_keys=False, allow_unicode=True, default_flow_style=None, width=140), encoding="utf-8")
+        import compute, validate as V
+        try:
+            compute.process(p, day)   # checked before it is written; a day that fails is left as it was
+        except V.Invalid as err:
+            V.report(p, err.problems); return p, "rejected", old
     return p, action if changed or action == "added" else "same", old
 
 def main():
     path = sys.argv[1]; dry = "--dry-run" in sys.argv
-    ws = load(path); touched = []
+    ws = load(path); touched = []; rejected = 0
     for w in ws:
         p, act, old = apply(w, dry)
         n = sum(len(v) for v in w["lifts"].values())
         print(f"{w['start']:%Y-%m-%d %H:%M}  {w['title']:<18} {len(w['lifts']):>2} lifts {n:>3} sets  {act}{'  (had ' + str(len(old)) + ' lifts)' if old and act == 'updated' else ''}{'  unknown: ' + ', '.join(sorted(w['unknown'])) if w['unknown'] else ''}")
-        if act != "same": touched.append(p)
-    if not dry:
-        import compute
-        for p in touched: compute.process(p)
-    print(f"{len(ws)} workouts, {len(touched)} day files {'would change' if dry else 'changed'}")
+        if act == "rejected": rejected += 1
+        elif act != "same": touched.append(p)
+    print(f"{len(ws)} workouts, {len(touched)} day files {'would change' if dry else 'changed'}"
+          + (f", {rejected} rejected (see above)" if rejected else ""))
+    if rejected: sys.exit(1)
 
 if __name__ == "__main__":
     main()

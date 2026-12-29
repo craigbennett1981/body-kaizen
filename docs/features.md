@@ -59,6 +59,10 @@ baseline. The Body tab adds a 14-day profile and your meals ranked by spike.
 
 ![Glucose: the day's curve with each meal marked on it, and each meal's rise, peak and time back to baseline](img/glucose.png)
 
+
+If a day's file failed the data check, or was edited since it was checked, the Day tab says so and lists the
+reasons instead of showing the day ([how the check works](data-folder.md#the-data-check)).
+
 ## Food
 
 ![Food: where this week's saturated fat, protein, calories and fibre came from, and your staples](img/food.png)

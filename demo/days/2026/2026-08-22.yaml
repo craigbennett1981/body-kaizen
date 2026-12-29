@@ -108,3 +108,4 @@ totals: {kcal: 2299, protein_g: 191.8, carbs_g: 276.6, fat_g: 48.6, satfat_g: 16
 energy: {total: 2592, active: 846, bmr: 1746, source: garmin}
 intensity_min: {moderate: 0, vigorous: 58, source: garmin}
 fitness: {vo2max: 44.8, source: garmin}
+checked: f6e8afed63f14e0d

@@ -11,7 +11,9 @@ TEMPLATE = """# Food and fitness log: instructions for the assistant
 - Data: this folder ({data}). The Body Kaizen code is {code}.
 - Before your first log in a session, read {guide} (how to log, every kind of input, rules) and {schema} (file
   format). Then read settings.yaml and targets.yaml here.
-- After every change, recompute: {compute}. Commit in this folder if it's a git repository (YYYY-MM-DD: what changed).
+- After every change, recompute: {compute}. It checks the day first: if it says "rejected", fix exactly what each
+  line says and run it again. Commit in this folder if it's a git repository (YYYY-MM-DD: what changed), only after
+  it passes, and never with --no-verify.
 - Show weights and distances in {units}. Files always stay metric; macros are always grams.
 - Anything below overrides the guide.
 

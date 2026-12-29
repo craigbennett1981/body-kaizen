@@ -217,6 +217,12 @@ async function renderDay(date){
   $('#pick').value = date; $('#pick').min = dates[0]; $('#pick').max = dates[dates.length-1];
   const [d, PC] = await Promise.all([api('/api/day?date='+date).catch(()=>null), api('/api/pace?date='+date).catch(()=>null)]);
   if(!d){ $('#day').innerHTML = `<h1>${fmtDate(date)}</h1><p class="empty">Nothing recorded for this date.</p>`; return; }
+  if(d.unchecked){   // the file failed the check or was edited since: show why, never half a day
+    $('#day').innerHTML = `<h1>${fmtDate(date)}</h1><div class="unchecked" role="alert"><h2>This day's file wasn't used</h2>
+      <p>It didn't pass the data check, so nothing from it is shown or counted until it's fixed:</p>
+      <ul>${d.unchecked.map(r => `<li><pre>${esc(r)}</pre></li>`).join('')}</ul><p class="sub">${esc(d.fix||'')}</p></div>`;
+    return;
+  }
   const t = d.targets || {}, tot = d.totals || {}, ev = d.eval || {};
   const cls = k => ev[k] ? (ev[k].ok===true?'good':ev[k].ok===false?'bad':'') : '';
   let h = `<div class="day-head"><div><h1>${fmtDate(date)}</h1>

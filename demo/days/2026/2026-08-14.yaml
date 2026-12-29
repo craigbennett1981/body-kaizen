@@ -106,3 +106,4 @@ totals: {kcal: 1819, protein_g: 159.9, carbs_g: 225.7, fat_g: 31.7, satfat_g: 9.
 habits: {screens_off: '22:54'}
 energy: {total: 2450, active: 700, bmr: 1750, source: garmin}
 intensity_min: {moderate: 66, vigorous: 0, source: garmin}
+checked: e8d24f4fa61504ac

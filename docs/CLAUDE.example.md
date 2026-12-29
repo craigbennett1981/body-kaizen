@@ -8,6 +8,9 @@ everything in <angle brackets>.
 - Code: `FT_CODE=<path to your Body Kaizen clone>`. Data: this folder (`FT_DATA=.`).
 - Before your first log in a session, read `$FT_CODE/AI-GUIDE.md` (how to log, every kind of input, rules) and
   `$FT_CODE/SCHEMA.md` (file format). Then read `settings.yaml` and `targets.yaml` here.
+- After every change, recompute: `cd $FT_CODE && FT_DATA=<this folder> python scripts/compute.py <date>`. It
+  checks the day first; if it says `rejected`, fix exactly what each line says and run it again. Never commit a
+  day it hasn't passed, and never use `--no-verify`.
 - Anything below overrides the guide.
 
 ## About me

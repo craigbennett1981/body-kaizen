@@ -240,7 +240,8 @@ assistant:  Logged. 520 kcal, 45 g protein, 5.3 g sat fat, 5.7 g fibre so far.
 **What you can send:** meals with weights, photos of nutrition labels and plates, screenshots of your scale and
 blood-pressure apps, Hevy workouts, InBody scans and blood test reports, how you feel, and questions. The assistant
 writes each item into `days/YYYY/YYYY-MM-DD.yaml`, adds new foods to `foods.yaml`, runs `compute.py`, commits, and
-tells you where you stand.
+tells you where you stand. Every change goes through a [data check](docs/data-folder.md#the-data-check) first: bad
+input is rejected with the reason, so a typo can't blank a page or skew a total.
 
 Two files brief it: [`AI-GUIDE.md`](AI-GUIDE.md) in the code (the same for everyone: every input, where it goes, how
 to reply) and your own `CLAUDE.md` in the data folder (your habits, goal and the tone you want, starting from

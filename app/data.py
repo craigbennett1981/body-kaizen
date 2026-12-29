@@ -5,6 +5,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts
 import bkenv  # noqa: E402
 ROOT = bkenv.DATA   # your data folder (FT_DATA); code paths use bkenv.CODE
 import nutrition as N  # noqa: E402
+import validate as V  # noqa: E402
 
 _cache = {}
 _foods_mtime = None
@@ -14,9 +15,26 @@ def _load(path):
     hit = _cache.get(path)
     if hit and hit[0] == m:
         return hit[1]
-    d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if path.parent.parent.name == "days" and path.parent.parent.parent == ROOT:
+        d = _checked_day(path)
+    else:
+        d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     _cache[path] = (m, d)
     return d
+
+def _checked_day(path):
+    """A day file is used only if it carries a fingerprint matching its contents (scripts/validate.py). Anything
+    else (edited since it was checked, or failing the check) is refused: the dashboard shows why, not the data."""
+    try:
+        d = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as e:
+        reasons = [f"the file isn't valid YAML: {str(e).splitlines()[0]}"]
+    else:
+        if V.stamped_ok(d):
+            return d
+        reasons = V.check_day(d, path) or ["it changed since it was last checked (its `checked:` line doesn't match)"]
+    return {"date": dt.date.fromisoformat(path.stem), "status": "unlogged", "unchecked": reasons,
+            "fix": f"Fix what each line says, then run: python3 scripts/compute.py {path.stem}"}
 
 def _s(v):
     return v.isoformat() if isinstance(v, (dt.date, dt.datetime)) else v
