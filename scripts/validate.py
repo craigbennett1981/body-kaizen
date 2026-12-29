@@ -349,7 +349,10 @@ def install_hook(data=None, python=None):
     git = bkenv.git_exe()
     remote = subprocess.run([git, "remote", "-v"], cwd=data, capture_output=True, text=True).stdout if git else ""
     wf = data / ".github" / "workflows" / "validate.yml"
-    if "github.com" in remote and not wf.exists():
+    # a remote whose host is github.com: git@github.com:owner/repo, https://github.com/owner/repo, ssh://git@github.com/...
+    on_github = any(re.match(r"^(?:[a-z+]+://)?(?:[^@/\s]+@)?github\.com[:/]", url, re.I)
+                    for url in (line.split()[1] for line in remote.splitlines() if len(line.split()) > 1))
+    if on_github and not wf.exists():
         wf.parent.mkdir(parents=True, exist_ok=True); wf.write_text(WORKFLOW, encoding="utf-8"); done.append("GitHub check")
     return done or None
 
