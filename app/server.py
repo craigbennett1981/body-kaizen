@@ -439,7 +439,10 @@ def main():
             time.sleep(0.25)
     if SETUP_MODE:
         print(f"No data folder yet: open http://{HOST}:{PORT} to choose one.", flush=True)
-    elif not os.environ.get("FT_NO_SYNC"): scheduler.start()   # FT_NO_SYNC=1: no Garmin/Libre pulls (tests, demo);
+    if not SETUP_MODE and not data.bkenv.is_demo():
+        try: data.V.install_hook(data.ROOT)   # git in the data folder refuses commits that fail the data check
+        except Exception as e: print(f"data check hook not installed: {e}", flush=True)
+    if not SETUP_MODE and not os.environ.get("FT_NO_SYNC"): scheduler.start()   # FT_NO_SYNC=1: no Garmin/Libre pulls (tests, demo);
                                                               # start() also refuses demo data and folders inside the repo
     print(f"Body Kaizen dashboard on http://{HOST}:{PORT} (data: {data.ROOT})", flush=True)
     if sys.stdout.isatty() and not os.environ.get("FT_NO_BROWSER") and not restarted:

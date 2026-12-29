@@ -12,6 +12,7 @@ CODE = HERE if (HERE / "app").is_dir() else HERE.parent   # installed: app/ sits
 
 SCRIPTS = {   # subcommand -> (file, help)
     "compute": ("scripts/compute.py", "recompute food totals for every day, or the dates given"),
+    "validate": ("scripts/validate.py", "check the data folder; with --stamp, stamp the day files that pass"),
     "garmin-login": ("scripts/garmin_login.py", "log in to Garmin Connect once (needs the [garmin] extra)"),
     "garmin-pull": ("scripts/garmin_pull.py", "pull recent days from Garmin Connect"),
     "libre-login": ("scripts/libre_login.py", "log in to LibreLinkUp once (needs the [libre] extra)"),

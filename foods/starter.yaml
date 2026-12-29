@@ -99,7 +99,7 @@ pork-marmite:    {aliases: [marmite pork], per100: {k: 260, p: 22, c: 10, f: 15,
 pork-sweet-sour: {aliases: [sweet and sour pork], per100: {k: 260, p: 13, c: 25, f: 12, sf: 3, na: 450}}
 pork-sausage:    {aliases: [sausage], unit_g: 60, per100: {k: 300, p: 13, c: 3, f: 26, sf: 10, na: 900}}
 beef:            {name: "Beef, stir-fried/lean cooked", aliases: [beef, stir fried beef, beef and onion], per100: {k: 200, p: 26, c: 1, f: 10, sf: 4, na: 300}, raw_to_cooked: 0.72}
-beef-lean:       {name: "Beef, lean (trimmed, cooked)", aliases: [lean beef, beef lean, lean steak], per100: {k: 180, p: 29, c: 0, f: 6.5, sf: 2.6, na: 60}}
+beef-lean:       {name: "Beef, lean (trimmed, cooked)", aliases: [lean beef, beef lean], per100: {k: 180, p: 29, c: 0, f: 6.5, sf: 2.6, na: 60}}
 veg-steamed:     {name: "Broccoli + carrot, steamed/boiled", aliases: [broccoli + carrot, broccoli and carrot, broccoli carrot, steamed veg, boiled veg], per100: {k: 35, p: 2.0, c: 7, f: 0.3, sf: 0.05, fib: 3.0, na: 40}}
 beef-mince:      {aliases: [mince beef, ground beef, beef mince], per100: {k: 270, p: 26, f: 18, sf: 7, na: 80}}
 beef-patty:      {aliases: [beef patty], per100: {k: 270, p: 25, f: 18, sf: 7.5, na: 80}}
@@ -124,7 +124,7 @@ cocoa-nibs:      {aliases: [cocoa nibs], per100: {k: 570, p: 14, c: 35, f: 46, s
 
 # ---------- veg ----------
 veg-stirfried:   {name: "Green veg, Chinese stir-fried (light oil)", aliases: [spinach, cabbage, bok choi, bok choy, broccoli, cauliflower, green bean, mushroom, mushrooms], per100: {k: 55, p: 2.5, c: 5, f: 3, sf: 0.4, fib: 2.5, na: 250}}
-veg-raw:         {aliases: [cucumber, lettuce, pepper, peppers, onion, carrot, shiitake mushroom], per100: {k: 20, p: 0.8, c: 4, f: 0.1, fib: 1.2, na: 5}}
+veg-raw:         {aliases: [cucumber, pepper, peppers, onion, carrot, shiitake mushroom], per100: {k: 20, p: 0.8, c: 4, f: 0.1, fib: 1.2, na: 5}}
 salad:           {name: "Salad (lettuce, tomato, cucumber, corn, olive oil, lemon)", aliases: [salad], per100: {k: 70, p: 1.5, c: 7, f: 4, sf: 0.6, fib: 1.8, na: 20}}
 salad-feta:      {aliases: [salad with feta, feta cheese], per100: {k: 110, p: 3.5, c: 6, f: 8, sf: 3.0, fib: 1.5, na: 300}}
 salad-beans:     {aliases: [kidney bean, kidney beans, chickpea, chickpeas, soy bean], per100: {k: 95, p: 4, c: 10, f: 4, sf: 0.6, fib: 3.5, na: 80}}

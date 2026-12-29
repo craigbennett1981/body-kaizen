@@ -7,6 +7,7 @@ Idempotent: re-running after editing foods.yaml / overrides.yaml updates all num
 import sys, pathlib, yaml, datetime as dt
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import nutrition as N
+import validate as V
 
 ROOT = N.ROOT
 TOTAL_KEYS = {"k": "kcal", "p": "protein_g", "c": "carbs_g", "f": "fat_g", "sf": "satfat_g",
@@ -30,8 +31,10 @@ def clean(c):
     if c.get("conf", "high") != "high": out["conf"] = c["conf"]
     return out
 
-def process(path):
-    d = yaml.safe_load(path.read_text(encoding="utf-8"))
+def process(path, d=None):
+    """Recompute a day and write it through the validator. Raises validate.Invalid (and writes nothing) if the
+    day fails the check. Pass `d` to write a day you built in memory (a sync) instead of the file on disk."""
+    if d is None: d = yaml.safe_load(path.read_text(encoding="utf-8"))
     tot = dict.fromkeys(TOTAL_KEYS, 0.0); low_k = 0.0; problems = []
     for meal, items in (d.get("meals") or {}).items():
         for it in items or []:
@@ -55,17 +58,32 @@ def process(path):
     # stable key order
     order = ["date", "status", "day_type", "notepad_label", "note", "weight", "recovery", "feel", "vitals",
              "environment", "steps", "exercise", "skipped_meals", "unknown_meals", "meals", "totals", "parse_problems"]
-    d = {k: d[k] for k in order if k in d} | {k: v for k, v in d.items() if k not in order}
-    path.write_text(yaml.safe_dump(d, sort_keys=False, allow_unicode=True, default_flow_style=None, width=200), encoding="utf-8")
-    return d
+    d = {k: d[k] for k in order if k in d} | {k: v for k, v in d.items() if k not in order and k != V.STAMP}
+    return V.write_day(path, d)
 
 if __name__ == "__main__":
+    shared = V.check_shared()
+    if shared:   # a bad food, alias or target would put wrong numbers into every day: fix it first
+        V.report(pathlib.Path("foods.yaml / settings.yaml / targets.yaml"), shared)
+        print("\nNothing was written. Fix the problems above and run this again.")
+        sys.exit(1)
     files = sorted((ROOT / "days").rglob("*.yaml"))
     if len(sys.argv) > 1:
         want = set(sys.argv[1:]); files = [f for f in files if f.stem in want]
+        missing = want - {f.stem for f in files}
+        if missing: print("no day file for: " + ", ".join(sorted(missing)))
+    rejected = 0
     for f in files:
-        d = process(f)
+        try:
+            d = process(f)
+        except V.Invalid as e:
+            rejected += 1; V.report(f, e.problems); continue
+        except yaml.YAMLError as e:
+            rejected += 1; V.report(f, [f"the file isn't valid YAML: {str(e).splitlines()[0]}"]); continue
         t = d.get("totals", {})
         print(f"{f.stem} {d['status']:9} {d['day_type']:8} kcal {t.get('kcal','-'):>5} P {t.get('protein_g','-'):>5} "
               f"SF {t.get('satfat_g','-'):>4} fib {t.get('fibre_g','-'):>4} low% {t.get('low_confidence_kcal_pct','-')}"
               + (f"  !! {d['parse_problems']}" if d.get("parse_problems") else ""))
+    if rejected:
+        print(f"\n{rejected} day file{'s' * (rejected != 1)} rejected and left unchanged. Fix what each line says and run this again.")
+        sys.exit(1)

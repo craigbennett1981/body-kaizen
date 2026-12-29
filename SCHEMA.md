@@ -63,6 +63,8 @@ meals:
   dinner:    [ ...items... ]
   snacks:    [ ...items, each with optional `after: breakfast|lunch|dinner` ]
 
+checked: 3f9c0a1b2d4e5f60    # WRITTEN BY THE CHECK — never hand-edited (see "The data check" below)
+
 totals:                     # COMPUTED — never hand-edited
   kcal: 1985
   protein_g: 128
@@ -375,6 +377,41 @@ training_plan:
     intervals: {name: VO2 max intervals, detail: "...", progression: ["5 x 3 min", "6 x 3 min"]}   # one step a week
   run_test: {every_weeks: 5, baseline: {date: 2026-10-27, what: 5K, time: "25:20"}}
 ```
+
+## The data check
+
+`scripts/validate.py` checks the data folder against this file. `compute.py` runs it before writing anything, and
+so do the Garmin and Hevy imports, the dashboard and the data folder's git pre-commit hook (installed by the
+dashboard when it starts). Bad input is **rejected with a reason, never fixed silently**: each problem says where
+it is, what was found, what was expected and the fix, and the file is left as it was.
+
+A day that passes gets `checked: <fingerprint>` (a hash of its contents) as its last key. The dashboard uses a day
+file only while the fingerprint matches; a file edited since it was checked, or failing the check, is shown with
+its reasons instead of its data until `compute.py <date>` passes it again.
+
+What a day file must have:
+
+| Field | Rule |
+|---|---|
+| `date` | a date, the same as the file's name |
+| `status` | `complete`, `partial` or `unlogged` |
+| `day_type`, `day_type_override` | `rest`, `training` or `big` |
+| every `time` | `'HH:MM'` with a leading zero, quoted (unquoted `9:46` is read as the number 586) |
+| `weight` | `kg` between 20 and 300; `fasted` true or false; the scale's other fields numbers |
+| `coach` (day and session) | a list of `{kind, text}`, kind `good`, `bad` or `info`; never a single sentence |
+| `feel` | scores from 1 to 5 |
+| `symptoms` | a list of `{what, severity}`, severity 1, 2 or 3 |
+| `vitals.bp` | readings with numeric `sys` and `dia` |
+| `exercise` | a list of sessions; `type` one of gym, run, swim, yoga, ruck, walk, scooter, hike, ride, other |
+| `lifts` | `ex` a lift in `exercises.yaml`; `sets` in the set notation, bodyweight sets quoted (`'0x8'`) |
+| `circuits` | lists of lift names from `exercises.yaml` |
+| `meals` | lists of items, each with a non-empty `raw`; every `parsed` item a food in the food list |
+
+And the shared files: every food in `foods.yaml` has numbers per 100 g or per unit (or is an `era: true` name),
+**no name in `aliases` belongs to two foods**, every `eras:` rule in `settings.yaml` points at a food that exists,
+and every `targets.yaml` range is `[low, high]`.
+
+Run it yourself: `python scripts/validate.py` (reports, changes nothing), `--stamp` (stamps the days that pass).
 
 ## Commit convention
 

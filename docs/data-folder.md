@@ -57,6 +57,28 @@ FT_DATA=~/body-kaizen-data python scripts/compute.py 2026-10-23
 
 to recompute its totals. With no date it recomputes every day.
 
+### The data check
+
+Every change goes through a check before it's used: `compute.py`, the Garmin and Hevy imports, the dashboard and
+git all run `scripts/validate.py`. A day that fails is **rejected with the reason** and left as it was; nothing is
+fixed for you. For example:
+
+```
+days/2026/2026-12-29.yaml: rejected, 1 problem
+  - exercise 1 (run) coach: found a str ('Pace run...'), expected a list of {kind, text}
+      fix: coach:
+        - {kind: good, text: '...'}   # kind: good | bad | info
+```
+
+A day that passes is stamped with a `checked:` line, a fingerprint of its contents. The dashboard only uses a day
+whose fingerprint still matches, so a day edited by hand shows its reasons on the Day tab ("This day's file
+wasn't used") until you run `compute.py <date>` again. If the folder is a git repository, the dashboard adds a
+pre-commit hook that refuses a day that failed or changed since it was checked; if the folder pushes to GitHub it
+also adds `.github/workflows/validate.yml`, which runs the same check on every push.
+
+To check everything yourself: `FT_DATA=~/body-kaizen-data python scripts/validate.py` (or `body-kaizen validate`).
+It only reports; `--stamp` stamps the days that pass.
+
 ## Targets
 
 `targets.yaml` holds blocks that start on a date; each day uses the latest block that began on or before it, so

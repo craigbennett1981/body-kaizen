@@ -121,3 +121,4 @@ meals:
 totals: {kcal: 2109, protein_g: 196.0, carbs_g: 242.6, fat_g: 40.1, satfat_g: 11.7, fibre_g: 34.1, sodium_mg: 2020, caffeine_mg: 45, low_confidence_kcal_pct: 0}
 energy: {total: 2191, active: 475, bmr: 1716, source: garmin}
 intensity_min: {moderate: 65, vigorous: 0, source: garmin}
+checked: 065edf60d603c052

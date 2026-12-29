@@ -16,6 +16,7 @@ import bkenv  # noqa: E402
 ROOT = bkenv.DATA
 import garmin_map as M   # noqa: E402
 import compute           # noqa: E402
+import validate as V     # noqa: E402
 
 RAW = ROOT / "imports" / "garmin"
 STATE = RAW / "state.json"
@@ -193,8 +194,12 @@ def apply(d, raw):
     if vo2: mapped["fitness"] = vo2
     changes = M.merge_day(day, mapped)
     if changes or not p.exists():
-        p.write_text(yaml.safe_dump(day, sort_keys=False, allow_unicode=True, default_flow_style=None, width=200), encoding="utf-8")
-        compute.process(p)
+        try:
+            compute.process(p, day)   # checks the day first: a day that fails is held back, the file stays as it was
+        except V.Invalid as e:
+            WARN.append((d.isoformat(), "day file held back", e.problems[0].splitlines()[0]))
+            log(d, "held back:", "; ".join(x.splitlines()[0] for x in e.problems))
+            return p, []
     return p, changes
 
 def git(*args, check=True):

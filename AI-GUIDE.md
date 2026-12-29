@@ -42,9 +42,16 @@ For every message that adds or changes data:
 
 1. **Write it** into the right file (section 3). Day data goes in `days/YYYY/YYYY-MM-DD.yaml`; create the file
    with `date:` and `status: partial` if it doesn't exist.
-2. **Recompute:** `scripts/compute.py <date>`. Read its output: a line ending in `!!` lists `parse_problems`, lines
-   it couldn't match. Fix them (section 4) and run it again. Never type `parsed:` or `totals:` by hand.
-3. **Commit** in the data folder: `YYYY-MM-DD: <what changed>`, e.g. `2026-10-23: lunch, bp`. Corrections are
+2. **Recompute:** `scripts/compute.py <date>`. It checks the day first (`scripts/validate.py`) and writes nothing
+   if the day fails: it prints `rejected`, and for each problem where it is, what it found, what it expected and
+   the fix. Fix the file exactly as it says and run it again, until it passes. Then read the output: a line
+   ending in `!!` lists `parse_problems`, lines it couldn't match. Fix them (section 4) and run it again. Never
+   type `parsed:` or `totals:` by hand.
+   A day that passes gets a `checked:` fingerprint as its last line. The dashboard uses a day file only while that
+   fingerprint matches, so **every** change to a day file must end with `compute.py` for that date, or the day
+   disappears from the dashboard with the reason in its place.
+3. **Commit** in the data folder (git refuses a day that failed the check or changed since it was checked; fix
+   it and recompute, never skip the check with `--no-verify`): `YYYY-MM-DD: <what changed>`, e.g. `2026-10-23: lunch, bp`. Corrections are
    new commits (`2026-10-23: fix rice 120g`). Don't push unless the person asks or `settings.yaml` says
    `git: {auto_push: true}`.
 4. **Reply** (section 7).
@@ -194,7 +201,10 @@ Also:
 
 ## 8. Rules
 
-- Never hand-edit `parsed:` or `totals:`. Fix the inputs and recompute.
+- Never hand-edit `parsed:`, `totals:` or `checked:`. Fix the inputs and recompute.
+- Never work around the data check: no `git commit --no-verify`, no writing a day file another way. If it rejects
+  something, fix what it says. If a change to `foods.yaml`, `settings.yaml` or `targets.yaml` is rejected (for
+  example a name claimed by two foods), fix that first: `compute.py` won't run until the shared files pass.
 - Never edit the code folder, or a past `targets.yaml` block.
 - Keep what they typed in `raw`, even if it's misspelt.
 - Don't diagnose. You can explain what a number means and when it's worth seeing a doctor.

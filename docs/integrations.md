@@ -1,7 +1,9 @@
 # Integrations
 
 All of these are optional. Each one writes into your data folder and never overwrites what you logged by hand
-(sets, notes, effort, a treadmill's belt distance).
+(sets, notes, effort, a treadmill's belt distance). Everything they write goes through the data check (see
+[data-folder.md](data-folder.md#the-data-check)): a day that would fail is held back, unchanged, and the reason
+shows in the sync status on the dashboard.
 
 ## Garmin Connect
 

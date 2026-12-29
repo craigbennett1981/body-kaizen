@@ -5,6 +5,21 @@ What changed in each release. Earlier releases are described on the
 
 ## Unreleased
 
+### Data check
+- **Bad input is rejected, with the reason:** `scripts/validate.py` (also `body-kaizen validate`) checks day files,
+  foods, settings and targets against SCHEMA.md. `compute.py`, the Garmin and Hevy imports, the dashboard and git all
+  use it. Each problem says where it is, what was found, what was expected and how to fix it; nothing is fixed
+  silently and nothing that fails is written.
+- **Only checked days are used:** a day that passes is stamped with a fingerprint of its contents (`checked:`). The
+  dashboard uses a day only while the fingerprint matches; a day edited since, or failing the check, shows its
+  reasons on the Day tab instead of a blank page. The demo data is stamped.
+- **Git refuses unchecked days:** the dashboard installs a pre-commit hook in a data folder that is a git repository,
+  and adds a GitHub check (`.github/workflows/validate.yml`) to one that pushes to GitHub.
+- **One food per name:** a name in `aliases` claimed by two foods is now an error. The starter foods lost two such
+  names: "lean steak" is now only lean steak (not lean beef) and "lettuce" only lettuce (not mixed raw veg).
+- **Your assistant follows the check:** AI-GUIDE.md, the CLAUDE.md example and the set-up prompt tell it to fix
+  what a rejection says and run again, and never to skip the check.
+
 ### Day
 - **Load watch:** when two or more of five training signals are raised against your own last 12 weeks, the Day tab
   lists them under the next move: training days in a row, rest days in the last 7, minutes in heart-rate zone 4 and

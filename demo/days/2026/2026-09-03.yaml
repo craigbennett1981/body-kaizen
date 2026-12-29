@@ -97,3 +97,4 @@ symptoms:
 - {what: fatigue, severity: 2}
 energy: {total: 2046, active: 306, bmr: 1740, source: garmin}
 intensity_min: {moderate: 0, vigorous: 0, source: garmin}
+checked: f21640ece6c4077c
